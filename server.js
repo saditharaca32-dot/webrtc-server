@@ -7,22 +7,39 @@ const server = http.createServer(app);
 
 const io = new Server(server, {
     cors: {
-        origin: "*"
+        origin: "*",
+        methods: ["GET", "POST"]
     }
 });
 
+app.get("/", (req, res) => {
+    res.send("Servidor WebRTC funcionando");
+});
+
 io.on("connection", (socket) => {
+
     console.log("Cliente conectado:", socket.id);
 
-    socket.on("signal", (data) => {
-        socket.broadcast.emit("signal", data);
+    socket.on("offer", (data) => {
+        socket.broadcast.emit("offer", data);
+    });
+
+    socket.on("answer", (data) => {
+        socket.broadcast.emit("answer", data);
+    });
+
+    socket.on("ice-candidate", (data) => {
+        socket.broadcast.emit("ice-candidate", data);
     });
 
     socket.on("disconnect", () => {
         console.log("Cliente desconectado:", socket.id);
     });
+
 });
 
-server.listen(3000, () => {
-    console.log("Servidor WebRTC iniciado en puerto 3000");
+const PORT = process.env.PORT || 3000;
+
+server.listen(PORT, () => {
+    console.log(`Servidor iniciado en puerto ${PORT}`);
 });
